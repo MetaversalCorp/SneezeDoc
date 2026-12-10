@@ -61,6 +61,10 @@ See the [Systems index](systems/index.md) for the full map. Highlights: [Engine]
 - [03 - Publishing a Signed Fabric](examples/03-signing.md)
   - [Building SignMsf from source](examples/building-signmsf.md)
 
+### 7. Specifications - exact formats
+- [Specifications index](spec/index.md)
+- [MSF Node Tree Format](spec/msf-node-tree.md) (draft)
+
 ---
 
 ## About this wiki

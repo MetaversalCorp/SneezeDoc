@@ -38,6 +38,7 @@ Pages live in one of five tiers, each a folder under `docs/`. The tiers form a d
 | 3. Systems | `systems/` | One page per subsystem: its job, design, and behavior. |
 | 4. API | `api/` | Public class reference, one page per public header in `include/`. |
 | 5. Guides | `guides/` | Task-oriented how-tos (embedding, building, contributing). |
+| Specifications | `spec/` | Exact file and data formats: every key, type, default, and error rule. |
 
 Each Systems page links across to its matching API page, and vice versa.
 
@@ -84,7 +85,7 @@ nav:
 | Field | Meaning |
 |---|---|
 | `title` | Human title; matches the page's `# H1`. |
-| `tier` | One of `Overview`, `Architecture`, `Systems`, `API`, `Guides`, `Meta`. |
+| `tier` | One of `Overview`, `Architecture`, `Systems`, `API`, `Guides`, `Specifications`, `Meta`. |
 | `audience` | Optional. The reader(s) the page primarily serves. |
 | `sources` | **The list of code files this page documents.** Repo-relative paths. This is the durable link between doc and code. List every file whose behavior the page describes. |
 | `verified` | **The commit sha this page was last checked against.** When you write or re-verify a page, set this to the current `HEAD`. |
