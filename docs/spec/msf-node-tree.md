@@ -542,8 +542,17 @@ is a node exactly as above, with two differences:
 ## Appendix A. Converting older files
 
 Older fabrics wrote nodes differently. The browser still reads them, with one warning
-per fabric, and its converter (`--convert-msf`, see Open items) rewrites them in this
-format. Each older key maps as follows.
+per fabric, and its converter rewrites them in this format:
+
+```
+Rubidium --convert-msf <old.msf.json> --out <new.msf.json>
+```
+
+The input may be a plain JSON fabric or a signed `.msf`; a signed input's payload is
+converted and the output must be signed again. Everything outside the node trees is
+copied unchanged. The converter lists every key it drops and every guess it makes,
+with how many nodes each affected and the first of them. Each older key maps as
+follows.
 
 | Older key | This format |
 |---|---|
@@ -567,8 +576,8 @@ format. Each older key maps as follows.
 | `Spin` | `Spin` |
 | `Ring` `{ dInner, dOuter }` | `d2Radius` `[dInner, dOuter]` |
 | `Bound` `[x, y, z]` or `Bound.Max` | `dd3Bound` |
-| `Properties.fColor` (integer, `"0xRRGGBB"` or `"#RRGGBB"`) | `rgbColor` `"RRGGBB"`; on a star, `fTemperature` |
-| `Properties.fTemperature` | `fTemperature` |
+| `Properties.fColor` (integer, `"0xRRGGBB"` or `"#RRGGBB"`) | `rgbColor` `"RRGGBB"`; dropped on a star (its colour comes from `fTemperature`) |
+| `Properties.fTemperature` | `fTemperature` on a star; dropped elsewhere |
 | any other `Properties.<key>` | `<key>` |
 | `aChildren` | `aChild` |
 | `Properties.bScale` 0 / 1 | `sScale` `fov` / `node` |
@@ -584,6 +593,7 @@ Older files wrote a class letter in `Head.Self` and a number in `Type.bType`.
 |---|---|---|
 | `C` | 1 to 20 | `universe`, `supercluster`, `galaxy-cluster`, `galaxy`, `galaxy-sector`, `nebula`, `star-cluster`, `black-hole`, `star-system`, `star`, `planet-system`, `planet`, `moon-system`, `moon`, `debris-system`, `debris`, `satellite-system`, `satellite`, `transport`, `surface`, in that order |
 | `T` | 1 to 11 | `root`, `water`, `land`, `country`, `territory`, `state`, `county`, `city`, `community`, `sector`, `parcel`, in that order |
+| `T` | missing or 0 | guessed: `parcel` if it holds physical objects, panels or lights, else `sector` (reported) |
 | `P` | any | the physical object; `sType` left out |
 | `L` | 1 or 3 / 2 or 4 | `point-light` / `spot-light` |
 | `N` | any | `panel` |
@@ -606,8 +616,7 @@ Older files wrote a class letter in `Head.Self` and a number in `Type.bType`.
    its nesting depth (section 4.3) cannot also be kept in the subtype.
 3. **Keeping physical type names.** The browser does not keep the author's `sType`
    (`"crate"`). A way to keep it will be found later.
-4. **The converter's command-line form** (`--convert-msf <in> <out>` is a placeholder).
-5. **Not built yet** (the format is defined, the browser does not do it today): orbit
+4. **Not built yet** (the format is defined, the browser does not do it today): orbit
    and spin above the `star-system` level, spin on a system, the placement rules of
    section 4.2, and the error handling of section 7. The Milky Way's orbit period in
    today's data is a placeholder.
