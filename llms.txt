@@ -1,0 +1,52 @@
+# Sneeze and spatial fabrics
+
+> Sneeze is the open metaverse browser engine, and Rubidium is a browser built on it. A
+> spatial fabric is the file such a browser opens: a 3D space described in JSON, run by
+> WebAssembly modules. This file lists the documentation for AI models.
+
+To build a fabric, read the AI Guide first. It is complete enough to work from alone. The
+format is new: do not guess keys from glTF, three.js, USD, HTML, or older fabrics, and check
+every fabric with `node tools/validate-fabric.js <file>`, because the browser does not
+report mistakes.
+
+## Start here
+
+- [AI Guide](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/ai-guide.md): rules, formats, a full module, and a checklist, on one page
+- [Skill](https://github.com/MetaversalCorp/SneezeDoc/tree/main/skills/spatial-fabrics): the guide, formats, validator, test server, and a starting project, as a folder to install in an AI tool
+
+## Building fabrics
+
+- [Building a Scene](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/scene.md): positions, sizes, lights, and the camera
+- [Modules](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/modules.md): writing a module in Rust
+- [Panels](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/panels.md): RML pages in the scene, and clicks
+- [Data and Storage](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/storage.md): reading settings, and saving between visits
+- [Real-Time Services](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/real-time.md): WebSocket, HTTP, Socket.IO, and server design
+- [Map Services](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/map-services.md): worlds too large for a file
+- [Attachments](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/attachments.md): one fabric inside another
+- [Publishing](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/publishing.md): hashes, signing, hosting, and updates
+- [Testing and Debugging](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/fabrics/testing.md): the validator, the Inspector, and symptoms with their causes
+
+## Specifications
+
+- [Fabric file](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/spec/msf-fabric-file.md): every block and key
+- [Node tree](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/spec/msf-node-tree.md): every node type and key
+
+## Working code
+
+- [Fabrics and server](https://github.com/MetaversalCorp/SneezeDoc/tree/main/examples): nine examples that run from a clone
+- [Counter module](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/examples/wasm/counter/src/lib.rs): panel, clicks, and storage
+- [Live module](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/examples/wasm/live/src/lib.rs): WebSocket front end
+- [Shared module](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/examples/wasm/shared/src/lib.rs): visitors who see each other, using the camera
+- [Weather module](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/examples/wasm/weather/src/lib.rs): HTTP request to a web API, with retries
+- [Server](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/examples/server/server.js): WebSocket back ends for the live and shared modules
+- [Rust SDK](https://github.com/MetaversalCorp/SneezeSDK_Rust): use tag v0.3.0
+- [SDK reference](https://raw.githubusercontent.com/MetaversalCorp/SneezeSDK/main/docs/api/overview.md): every call a module can make, with an example of each
+
+## The browser
+
+- [Using Rubidium](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/rubidium/index.md): installing it, opening a fabric, keys, and settings
+- [The Inspector](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/rubidium/inspector.md): what to ask the user to look at when something is wrong
+
+## Optional
+
+- [Engine documentation](https://raw.githubusercontent.com/MetaversalCorp/SneezeDoc/main/docs/Home.md): for embedding or contributing to Sneeze, not for building fabrics

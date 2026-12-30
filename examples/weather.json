@@ -1,0 +1,18 @@
+{
+   "Container": "example-weather",
+   "Services": {},
+   "Modules":
+   [
+      { "sUrl": "wasm/weather.wasm" }
+   ],
+   "Primary":
+   {
+      "Camera":      { "dp3Position": [-2.0, 0.0, 0.45], "dq4Rotation": [0.0, 0.0, 0.0, 1.0] },
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data":
+   {
+      "Place": { "sName": "London", "dLatitude": 51.5, "dLongitude": -0.12 }
+   }
+}

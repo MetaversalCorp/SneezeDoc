@@ -1,0 +1,40 @@
+{
+   "Container": "example-attachments",
+   "Services": {},
+   "Modules":
+   [
+      { "sUrl": "wasm/map.wasm" }
+   ],
+   "Primary":
+   {
+      "Camera":      { "dp3Position": [-3.0, 0.0, 1.0], "dq4Rotation": [0.0, 0.0, 0.0, 1.0] },
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data":
+   {
+      "Scene":
+      {
+         "sType": "physical",
+         "wsName": "Room",
+         "dd3Bound": [6.0, 6.0, 3.0],
+         "aChild":
+         [
+            {
+               "sType": "physical",
+               "wsName": "Left: the stool and bucket",
+               "sAttachment": "stool-and-bucket.json",
+               "dp3Position": [0.0, 0.8, 0.0],
+               "dd3Bound": [0.3, 0.32, 0.64]
+            },
+            {
+               "sType": "physical",
+               "wsName": "Right: the counter",
+               "sAttachment": "counter.json",
+               "dp3Position": [0.0, -0.8, 0.0],
+               "dd3Bound": [0.3, 0.64, 1.0]
+            }
+         ]
+      }
+   }
+}

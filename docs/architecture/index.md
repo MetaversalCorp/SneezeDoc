@@ -2,7 +2,7 @@
 title: Architecture
 tier: Architecture
 sources: []
-verified: 92fdc1c
+verified: 0104cd5
 ---
 
 # Architecture
@@ -11,12 +11,14 @@ How Sneeze is put together: the major objects, who owns whom, how data flows fro
 
 Read them in order:
 
-1. [Architecture Overview](overview.md) — the object graph and the engine/application split.
-2. [Lifecycle](lifecycle.md) — initialization, shutdown, sessions, and cache paths.
-3. [Fabric Loading](fabric-loading.md) — the end-to-end path from a URL to a live scene.
-4. [Threading Model](threading.md) — threads, agents, pools, and the compositor.
-5. [Trust & Isolation](trust-and-isolation.md) — signing, identity, sandboxing, and access control.
-6. [Coding Conventions](conventions.md) — the style and design principles the code follows.
+1. [Architecture Overview](overview.md) -- the parts, and who owns each one.
+2. [Lifecycle](lifecycle.md) -- starting, stopping, sessions, and folders.
+3. [Fabric Loading](fabric-loading.md) -- from an address to a live scene, and what can go wrong.
+4. [Threading Model](threading.md) -- which threads do what, and the locks between them.
+5. [Trust & Isolation](trust-and-isolation.md) -- running code from strangers, and what is not finished.
+6. [Coding Conventions](conventions.md) -- the rules the engine's code follows.
+
+The [Open Metaverse Browser Architecture](sneeze-architecture.md) is the full proposal behind the engine. It describes the goal rather than what is built today.
 
 ---
 

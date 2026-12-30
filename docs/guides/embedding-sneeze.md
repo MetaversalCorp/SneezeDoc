@@ -5,12 +5,11 @@ audience: [integrator]
 sources:
   - include/Sneeze.h
   - include/Context.h
-  - include/Container.h
   - include/Viewport.h
-  - include/Network.h
   - src/sneeze/Engine.cpp
   - src/context/Context.cpp
-verified: b487fd1
+  - src/context/viewport/Viewport.cpp
+verified: 0104cd5
 nav:
   prev: guides/index.md
   next: guides/building.md
@@ -18,206 +17,220 @@ nav:
 
 # Embedding Sneeze
 
-This guide is for integrators: you have an application — a window, an event loop, a way to put pixels on screen — and you want it to render and run metaverse content. Sneeze is the engine that does that; your application is the **host**. This page walks through the minimum a host must do: implement three small interfaces, create the engine, open a session, drive frames, and present them. It assumes you have read [Architecture Overview](../architecture/overview.md) so the engine/host split is familiar.
-
-The contract in one sentence: **you give the engine a data path, a window surface, and a stream of raw input; the engine gives you back rendered frames.** Everything below is the shape of that exchange. Exact signatures are in the [API tier](../api/index.md); this is the orchestration.
+This guide shows how to put Sneeze inside your own application. You supply a window, input, and a folder; the engine loads a world, runs it, and draws it. [Architecture Overview](../architecture/overview.md) explains the parts named here. For a complete host to read, see [Rubidium](https://github.com/MetaversalCorp/Rubidium).
 
 ---
 
-## The three interfaces you implement
+## 1. Implement three interfaces
 
-Sneeze talks to your application through three abstract interfaces declared in `include/Sneeze.h`. You subclass each and pass instances to the engine.
+All three are in `include/Sneeze.h`, which includes everything else a host needs.
 
-### `IENGINE` — engine-level configuration and logging
-
-The engine reads its configuration from this object and sends all log output to it. You must provide at least:
-
-- `sAppDataPath()` — an absolute directory the engine may use for its on-disk cache (required; the engine creates `Sneeze/Cache/...` beneath it).
-- `sRenderer()` — the name of the ANARI rendering device to load.
-- `Log(level, module, message)` — receives the engine's log lines.
+**`IENGINE`** gives the engine its data folder and the name of its renderer, and receives its log.
 
 ```cpp
-class MyEngineHost : public SNEEZE::IENGINE
+#include <Sneeze.h>
+
+class ENGINE_HOST : public SNEEZE::IENGINE
 {
 public:
-   const std::string& sAppDataPath () const& override { return m_sAppData; }
-   const std::string& sRenderer    () const& override { return m_sRenderer; }
+   std::string const& sAppDataPath () const& override { return m_sAppDataPath; }
+   std::string const& sRenderer    () const& override { return m_sRenderer; }
 
-   void Log (eLOGLEVEL level, const std::string& sModule, const std::string& sMessage) override
+   void Log (eLOGLEVEL Level, const std::string& sModule, const std::string& sMessage) override
    {
-      // route to your logging system
+      std::printf ("[%s] %s\n", sModule.c_str (), sMessage.c_str ());
    }
+
 private:
-   std::string m_sAppData  = "/path/to/appdata";
-   std::string m_sRenderer = "halogen";
+   std::string m_sAppDataPath = "C:/Users/me/AppData/Local/MyApp";
+   std::string m_sRenderer    = "halogen";
 };
 ```
 
-### `ICONTEXT` — per-session inspector notifications
+The engine keeps its files in `Sneeze/Cache` inside that folder. Don't let two running copies share it.
 
-This is how the engine tells your application about activity inside one session: containers appearing and disappearing, network caches and files, storage silos and units, and console entries. The network, storage, and console subsystems are engine-wide singletons (see [What you do not have to do](#what-you-do-not-have-to-do)), but their notifications are still delivered per-context through the `ICONTEXT` you passed to `Context_Open`, so an inspector only sees the activity belonging to its own session. **Every method has a default no-op**, so you only override the ones you care about — a minimal host can pass an instance that overrides nothing. These callbacks are what a developer-tools/inspector UI would consume.
-
-```cpp
-class MyContextHost : public SNEEZE::ICONTEXT
-{
-public:
-   void OnContainerCreated    (SNEEZE::CONTAINER* p) override { /* update inspector */ }
-   void OnNetworkCacheCreated (SNEEZE::CACHE* p) override { /* a container opened its cache */ }
-   bool OnNetworkFileCreated  (SNEEZE::FILE* p) override { return true; }   // return true to track it
-   void OnConsoleEntryCreated (std::shared_ptr<const SNEEZE::ENTRY> e) override { /* show log line */ }
-   // ...override only what you need
-};
-```
-
-### `IVIEWPORT` — the rendering surface
-
-This is the seam where pixels happen. The engine calls it to learn about your window and to deliver frames. All three methods are required:
-
-- `FrameWindow()` — returns your native window handle (the engine may render directly to a native surface).
-- `FrameSize(w, h)` — reports the current surface dimensions.
-- `OnFrameReady(pixels, w, h)` — called when a frame has been rendered into a CPU framebuffer for you to present (used on the readback path; skipped when the engine renders straight to your native surface).
+**`ICONTEXT`** receives events about one session. Every method is optional, so this can be empty.
 
 ```cpp
-class MyViewportHost : public SNEEZE::IVIEWPORT
+class CONTEXT_HOST : public SNEEZE::ICONTEXT
 {
 public:
-   void* FrameWindow () override { return m_hWnd; }
-   bool  FrameSize (int& w, int& h) override { w = m_w; h = m_h; return true; }
-   void  OnFrameReady (const uint32_t* pFB, int w, int h) override
+   void OnConsoleEntryCreated (std::shared_ptr<const SNEEZE::ENTRY> pEntry) override
    {
-      // blit pFB (w x h RGBA) to your window
+      std::printf ("%s\n", pEntry->Message ().c_str ());
    }
-private:
-   void* m_hWnd; int m_w, m_h;
 };
 ```
+
+**`IVIEWPORT`** describes the window.
+
+```cpp
+class VIEWPORT_HOST : public SNEEZE::IVIEWPORT
+{
+public:
+   VIEWPORT_HOST (void* pWindow, int nWidth, int nHeight) :
+      m_pWindow (pWindow),
+      m_nWidth  (nWidth),
+      m_nHeight (nHeight)
+   {
+   }
+
+   void* FrameWindow () override { return m_pWindow; }
+
+   bool FrameSize (int& nWidth, int& nHeight) override
+   {
+      nWidth  = m_nWidth;
+      nHeight = m_nHeight;
+
+      return true;
+   }
+
+   void OnFrameReady (const uint32_t* pFB, int nFbW, int nFbH) override
+   {
+   }
+
+private:
+   void* m_pWindow;
+   int   m_nWidth;
+   int   m_nHeight;
+};
+```
+
+`FrameWindow` returns the native handle, such as an `HWND` on Windows. Halogen draws straight into it, so `OnFrameReady` isn't called. It is for renderers that can't.
+
+The engine calls all three interfaces from its own threads. Keep the methods quick, and use a lock for anything they share with your code.
 
 ---
 
-## The lifecycle, end to end
-
-```mermaid
-sequenceDiagram
-  participant Host
-  participant ENGINE
-  participant CONTEXT
-  participant VIEWPORT
-  Host->>ENGINE: new ENGINE(IENGINE), Initialize()
-  Host->>ENGINE: Context_Open(ICONTEXT, url, session)
-  ENGINE-->>Host: CONTEXT*
-  Host->>CONTEXT: Viewport()
-  CONTEXT-->>Host: VIEWPORT*
-  Host->>VIEWPORT: Activate(IVIEWPORT)
-  loop each frame
-    Host->>VIEWPORT: Input_Mouse/Input_Key(...)
-    VIEWPORT-->>Host: OnFrameReady(...) (readback path)
-    Host->>VIEWPORT: FrameBuffer_Capture / Release (if presenting yourself)
-  end
-  Host->>VIEWPORT: Deactivate()
-  Host->>ENGINE: Context_Close(CONTEXT)
-  Host->>ENGINE: ~ENGINE
-```
-
-### 1. Create and initialize the engine
+## 2. Start the engine and load fonts
 
 ```cpp
-MyEngineHost host;
-SNEEZE::ENGINE engine (&host);
-if (!engine.Initialize ())
-   return; // initialization failed — check the log
+ENGINE_HOST     EngineHost;
+SNEEZE::ENGINE* pEngine = new SNEEZE::ENGINE (&EngineHost);
+
+if (pEngine->Initialize ())
+{
+   SNEEZE::ENGINE::UI_GUARD guard;
+
+   Rml::LoadFontFace ("fonts/Inter-Regular.ttf");
+}
 ```
 
-`Initialize()` brings up every engine-level subsystem and the worker threads (see [Lifecycle](../architecture/lifecycle.md)). Always check its return value.
+Create one engine for the whole program. If `Initialize` returns `false`, the log says why.
 
-### 2. (Optional) log in a persona
+The engine has no fonts. Without at least one, panels have no text. `Rml::LoadFontFace` comes from RmlUi, in `<RmlUi/Core.h>`. Hold a `UI_GUARD` around every use of RmlUi.
+
+---
+
+## 3. Open a world
 
 ```cpp
-engine.Login ("Ada", "Lovelace");   // scopes storage/sandbox to this user
+CONTEXT_HOST     ContextHost;
+SNEEZE::CONTEXT* pContext = pEngine->Context_Open (&ContextHost, "https://cdn.rp1.com/sneeze/examples/stool.json");
 ```
 
-A persona scopes the session's storage and sandbox state to a user. It is a local stub today (see [Persona](../systems/persona.md)); for a single-user host you can skip it.
+This returns at once and loads in the background. Two more arguments are optional:
 
-### 3. Open a context (a session)
+- The session type. `SNEEZE::CONTEXT::kSESSION_TRANSITORY` keeps nothing after the engine shuts down.
+- `bReset`. If `true`, everything is downloaded again rather than taken from the cache.
 
-```cpp
-MyContextHost ctxHost;
-SNEEZE::CONTEXT* pContext =
-   engine.Context_Open (&ctxHost, "https://example/space.msf",
-                        SNEEZE::CONTEXT::kSESSION_PERSISTENT);
-```
+---
 
-This creates the session and begins loading the fabric at the given address. Choose `kSESSION_TRANSITORY` for a private/ephemeral session whose data is deleted when it closes.
-
-### 4. Activate the viewport
-
-The context owns a viewport. Hand it your `IVIEWPORT` to start rendering:
+## 4. Draw it
 
 ```cpp
-MyViewportHost vpHost;
+VIEWPORT_HOST     ViewportHost (pWindow, nWidth, nHeight);
 SNEEZE::VIEWPORT* pViewport = pContext->Viewport ();
-pViewport->Resize (width, height);
-pViewport->Activate (&vpHost);
+
+pViewport->Resize   (nWidth, nHeight);
+pViewport->Activate (&ViewportHost);
 ```
 
-`Activate` posts a render job to the compositor; from here the engine renders on its own thread and calls your `IVIEWPORT` back. A context whose viewport is never activated is a valid **headless** session (e.g. a background tab).
-
-### 5. Feed input every frame
-
-Your event loop forwards raw input to the viewport. The engine accumulates it and the compositor consumes it:
-
-```cpp
-pViewport->Input_Mouse (dx, dy, scrollY, bLeftDown, bRightDown);
-pViewport->Input_Key   (bSpace, bPlus, bMinus);
-```
-
-The engine drives rendering itself — you do **not** call a "render" function. You only supply input and present frames.
-
-### 6. Present frames
-
-Two paths, depending on how the renderer is configured:
-
-- **Native surface** — the engine presents directly to the window handle you returned from `FrameWindow()`. You do nothing per frame.
-- **Readback** — the engine calls `OnFrameReady(pixels, w, h)`; or you pull the latest frame yourself with `FrameBuffer_Capture(w, h)` (which locks), present it, then `FrameBuffer_Release()`.
-
-### 7. Clear the cache and reload (optional)
-
-A context binds to its address when it is created; there is no in-place "navigate" call on `CONTEXT`. To send a session somewhere new, close it and open a fresh one at the new address (step 8, then step 3). Two operations *are* exposed on the live context:
-
-```cpp
-pContext->Reset ();   // clear this context's cache, so it refetches as it runs
-```
-
-`Reset()` records a durable cache-clear keyed to the context's primary fabric — every cached file the context relies on becomes stale and refetches on next access (see [Network](../systems/network.md) for why the clear is scoped this way). To open a context that starts from a clean cache, pass `bReset = true` as the fourth argument to `Context_Open`.
-
-### 8. Tear down — in reverse
-
-```cpp
-pViewport->Deactivate ();          // blocks until the renderer is torn down safely
-engine.Context_Close (pContext);   // closes the session and frees its world
-// ~ENGINE on scope exit closes anything still open and joins all threads
-```
-
-Teardown mirrors setup exactly (see [Lifecycle](../architecture/lifecycle.md)). Deleting the engine is safe even if you forgot to close a context — it drains them — but closing explicitly is the intended path.
+The engine now draws on its own thread, and there is no draw call to make. When the window changes size, call `Resize`. When a tab is hidden, call `Deactivate`, and `Activate` again when it returns. The world keeps running in between, and the camera stays where it was.
 
 ---
 
-## What you do not have to do
+## 5. Pass on input
 
-Worth stating, because it is the point of the engine/host split:
+Do this in your event loop, about once a frame:
 
-- You do not implement rendering, scene management, networking, sandboxing, or storage — the engine owns all of it. Networking, storage, and the developer console are engine-wide singletons shared across every context, and content is fetched internally: a container opens a [`CACHE`](../api/network/CACHE.md) and files are loaded through it, so you never issue a fetch yourself.
-- You do not manage worker threads — the engine owns its own.
-- You do not parse, verify, or trust content — the engine does, and reports identity and trust to you through `ICONTEXT` / the [Container API](../api/container/index.md).
-- You do not depend on any of the engine's third-party libraries directly — you link the Sneeze static library and include its `include/` headers.
+```cpp
+pViewport->Input_Mouse  (nX, nY, nDX, nDY, dScrollY, bMouseLeft, bMouseRight);
+pViewport->Input_Key    (bKeyPlus, bKeyMinus, bKeyA, bKeyS, bKeyD, bKeyW, bKeyQ, bKeyE, bKeyLeft, bKeyRight, bKeyUp, bKeyDown, bKeyShift);
+pViewport->DisplayScale (fDisplayScale);
+```
+
+`nX` and `nY` are the pointer's position in the view, in pixels. `nDX` and `nDY` are how far it moved since the last call. Keys are `true` while held. `DisplayScale` is the display's scale factor, such as 1.5 for 150%.
+
+Panels need one more thing. When the pointer moves, or the left button goes down or up, send a ray:
+
+```cpp
+ECLIPS3::DPOINT3  dp3Origin;
+ECLIPS3::DVECTOR3 dv3Direction;
+
+if (pViewport->Ray_From_Pointer (nX, nY, dp3Origin, dv3Direction))
+   pViewport->Input_Ray (dp3Origin, dv3Direction, SNEEZE::VIEWPORT::kRAY_DOWN);
+```
+
+Use `kRAY_MOVE`, `kRAY_DOWN`, or `kRAY_UP` to say which it was. Without this, the camera works but nothing in the world can be clicked.
+
+---
+
+## 6. Go somewhere else
+
+A context shows one address. To change it, or to reload, close the context and open another:
+
+```cpp
+pViewport->Deactivate ();
+pEngine->Context_Close (pContext);
+
+pContext = pEngine->Context_Open (&ContextHost, sUrl);
+```
+
+Then activate the new context's viewport, as in step 4. Any pointer you had into the old context is no longer valid.
+
+---
+
+## 7. Shut down
+
+```cpp
+pViewport->Deactivate ();
+pEngine->Context_Close (pContext);
+
+delete pEngine;
+```
+
+`Deactivate` waits until the engine has stopped drawing, so the window must still exist. Keep all three host objects until the engine is deleted.
+
+---
+
+## What to ship
+
+- `anari_library_halogen`, beside your program. The engine loads it by the name `sRenderer` returns.
+- Wasmtime's shared library, if your platform's build uses one.
+- Your fonts.
+- A camera permission declaration, if the operating system needs one, for panels that show the camera.
+
+---
+
+## Optional
+
+| To | Use |
+|---|---|
+| Tell users apart | `ENGINE::Login`, before opening a context. See [Persona](../systems/persona.md) |
+| Set default light, zoom, and so on | `ENGINE::Initialize (Config)` or `SetConfig` |
+| Adjust them for one tab | [Presentation settings](../systems/viewport.md#presentation-settings) |
+| Change how fast the keys move | `VIEWPORT::Input_MoveScale` |
+| Clear the cache | `CONTEXT::Reset` |
+| Build an inspector | The `ICONTEXT` events, and `CONTEXT::Scene` for the tree |
 
 ---
 
 ## See also
 
-- [API: ENGINE](../api/sneeze/ENGINE.md), [IENGINE](../api/sneeze/IENGINE.md), [ICONTEXT](../api/sneeze/ICONTEXT.md), [IVIEWPORT](../api/sneeze/IVIEWPORT.md).
-- [API: CONTEXT](../api/context/CONTEXT.md), [VIEWPORT](../api/viewport/VIEWPORT.md).
-- [Lifecycle](../architecture/lifecycle.md) — the ordering you are participating in.
-- [Building Sneeze](building.md) — how to compile the library you are linking.
+- [Building Sneeze](building.md): compiling and linking it.
+- [Lifecycle](../architecture/lifecycle.md): what happens at each step.
+- [C++ API](../api/index.md): where everything is declared.
 
 ---
 

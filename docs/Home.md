@@ -2,7 +2,7 @@
 title: Sneeze Documentation
 tier: Meta
 sources: []
-verified: b487fd1
+verified: 0104cd5
 ---
 
 # Sneeze Documentation
@@ -17,17 +17,36 @@ This wiki is the reference manual for Sneeze. It is written for readers coming i
 
 **I want to understand what this is and why it matters.** Start with [What is the Open Metaverse Browser?](overview/what-is-omb.md), then [Core Concepts](overview/core-concepts.md) and [The Standards Sneeze Builds On](overview/standards.md).
 
-**I want to build a 3D space (author a fabric).** Start with the [Examples](examples/index.md) — complete, working fabrics you can copy and edit, walking from the simplest possible scene through placing objects, adding lights, and publishing a signed fabric.
+**I want to visit a 3D space.** Get the Rubidium browser and see [Using Rubidium](rubidium/index.md).
 
-**I want to embed Sneeze in my own application.** Read the [Overview](overview/what-is-omb.md) for grounding, then [Architecture Overview](architecture/overview.md), then the [Embedding Sneeze](guides/embedding-sneeze.md) guide and the [API Reference](api/index.md).
+**I want to build a 3D space (author a fabric).** Start with [Building Fabrics](fabrics/index.md). Its [Quickstart](fabrics/quickstart.md) puts one on your screen, and the [Examples](examples/index.md) are working fabrics to copy, from a single stool to a live shared scene.
+
+**I am an AI model, or I am working with one.** Read the [AI Guide](fabrics/ai-guide.md): the format, a full module, and the common mistakes, on one page.
+
+**I want to embed Sneeze in my own application.** Read the [Architecture Overview](architecture/overview.md), then follow the [Embedding Sneeze](guides/embedding-sneeze.md) guide. [C++ API](api/index.md) says where everything is declared.
 
 **I want to contribute to the engine.** Read the [Architecture](architecture/overview.md) tier in full, then the [Systems](systems/index.md) pages for the areas you will touch, and the [Contributing](guides/contributing.md) guide.
 
 ---
 
-## The five tiers
+## Rubidium, the browser
 
-The documentation is organized as a descent from ideas to implementation. Read top to bottom the first time through.
+- [Using Rubidium](rubidium/index.md) -- installing it, getting around, and settings
+- [The Inspector](rubidium/inspector.md) -- what each tab shows
+
+---
+
+## Building fabrics
+
+- [Building Fabrics](fabrics/index.md) -- [Quickstart](fabrics/quickstart.md) · [Scene](fabrics/scene.md) · [Modules](fabrics/modules.md) · [Panels](fabrics/panels.md) · [Data and Storage](fabrics/storage.md) · [Real-Time Services](fabrics/real-time.md) · [Map Services](fabrics/map-services.md) · [Attachments](fabrics/attachments.md) · [Publishing](fabrics/publishing.md) · [Testing](fabrics/testing.md) · [AI Guide](fabrics/ai-guide.md)
+- [Examples](examples/index.md) -- [A Single Stool](examples/01-stool.md) · [A Bucket on the Stool](examples/02-stool-and-bucket.md) · [Signing](examples/03-signing.md) · [A Panel with Buttons](examples/04-counter.md) · [Live Data](examples/05-live-data.md) · [Fabrics Inside a Fabric](examples/06-attachments.md) · [Using a Web API](examples/07-web-api.md) · [Visitors Who See Each Other](examples/08-shared-space.md) · [A World from a Map Service](examples/09-map-service.md)
+- [Specifications](spec/index.md) -- [Fabric File](spec/msf-fabric-file.md) · [Node Tree](spec/msf-node-tree.md) (draft)
+
+---
+
+## The engine
+
+The rest of the documentation is a descent from ideas to implementation. Read top to bottom the first time through.
 
 ### 1. Overview — what and why
 - [What is the Open Metaverse Browser?](overview/what-is-omb.md)
@@ -43,27 +62,16 @@ The documentation is organized as a descent from ideas to implementation. Read t
 - [Coding Conventions](architecture/conventions.md)
 
 ### 3. Systems — one page per subsystem
-See the [Systems index](systems/index.md) for the full map. Highlights: [Engine](systems/engine.md) · [Control](systems/control.md) · [Context](systems/context.md) · [Container](systems/container.md) · [Scene](systems/scene.md) · [Network](systems/network.md) · [Storage](systems/storage.md) · [Console](systems/console.md) · [Viewport](systems/viewport.md) · [MSF](systems/msf.md) · [WASM](systems/wasm.md)
+See the [Systems index](systems/index.md) for the full map. Highlights: [Engine](systems/engine.md) · [Control](systems/control.md) · [Context](systems/context.md) · [Container](systems/container.md) · [Scene](systems/scene.md) · [Resources](systems/resources.md) · [Map Services](systems/map-services.md) · [Network](systems/network.md) · [Storage](systems/storage.md) · [Console](systems/console.md) · [Viewport](systems/viewport.md) · [MSF](systems/msf.md) · [WASM](systems/wasm.md)
 
-### 4. API — public class reference
--  [API index](api/index.md)
+### 4. C++ API — a map of the public headers
+- [C++ API](api/index.md)
 
 ### 5. Guides — task-oriented how-tos
 - [Guides index](guides/index.md)
 - [Embedding Sneeze](guides/embedding-sneeze.md)
 - [Building Sneeze](guides/building.md)
-- [Contributing](guides/contributing.md).
-
-### 6. Examples — copy-and-edit walkthroughs
-- [Examples index](examples/index.md)
-- [01 - A Single Stool](examples/01-stool.md)
-- [02 - A Bucket on the Stool](examples/02-stool-and-bucket.md)
-- [03 - Publishing a Signed Fabric](examples/03-signing.md)
-  - [Building SignMsf from source](examples/building-signmsf.md)
-
-### 7. Specifications - exact formats
-- [Specifications index](spec/index.md)
-- [MSF Node Tree Format](spec/msf-node-tree.md) (draft)
+- [Contributing](guides/contributing.md)
 
 ---
 

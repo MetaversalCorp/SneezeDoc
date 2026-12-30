@@ -1,0 +1,29 @@
+{
+   "Container": "example-solar-system",
+   "Services":
+   {
+      "Map":
+      {
+         "sNamespace": "rp1_map_universe",
+         "sService": "Socket.IO",
+         "sConnect": "secure=true;server=server5-map.rp1.com:443;session=Null",
+         "bAuth": false,
+         "wClass": 71,
+         "twObjectIx": 94
+      }
+   },
+   "Modules":
+   [
+      { "sUrl": "wasm/mapservice.wasm" }
+   ],
+   "Primary":
+   {
+      "Camera":
+      {
+         "dp3Position": [0.0, -200000000000.0, 100000000000.0],
+         "dq4Rotation": [-0.162459848116, 0.162459848116, 0.688190960236, 0.688190960236]
+      },
+      "Ambient": { "fBrightness": 0.02, "rgbColor": "FFFFFF" }
+   },
+   "Data": {}
+}

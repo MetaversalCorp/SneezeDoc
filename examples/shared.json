@@ -1,0 +1,18 @@
+{
+   "Container": "example-shared",
+   "Services":
+   {
+      "Shared": { "sConnect": "ws://localhost:8080/shared" }
+   },
+   "Modules":
+   [
+      { "sUrl": "wasm/shared.wasm" }
+   ],
+   "Primary":
+   {
+      "Camera":      { "dp3Position": [-3.0, 0.0, 1.2], "dq4Rotation": [0.0, 0.0, 0.0, 1.0] },
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data": {}
+}

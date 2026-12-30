@@ -5,7 +5,7 @@ audience: [evaluator, integrator, contributor]
 sources:
   - src/deps/spirv/SpvPipeline.h
   - src/deps/spirv/SpvPipeline.cpp
-verified: b487fd1
+verified: 0104cd5
 nav:
   prev: systems/wasm.md
   next: systems/compute.md
@@ -13,7 +13,7 @@ nav:
 
 # SPIR-V System
 
-The SPIR-V system is the engine's gatekeeper for GPU shader bytecode. When content supplies a shader — and in the open metaverse shaders arrive from untrusted sources just like everything else — the engine must confirm that the bytecode is well-formed before it goes anywhere near a graphics driver. This page explains why that check exists, what `SPV_PIPELINE` actually does, and the narrow shape of its current implementation.
+The SPIR-V system is the engine's gatekeeper for GPU shader bytecode. Once content can supply shaders, they will arrive from untrusted sources just like everything else, and the engine must confirm that the bytecode is well-formed before it goes anywhere near a graphics driver. (Fabrics have no way to supply one yet.) This page explains why that check exists, what `SPV_PIPELINE` actually does, and the narrow shape of its current implementation.
 
 It is a thin wrapper over **SPIRV-Tools** (vulkan-sdk-1.4.341.0). The class lives in namespace `SNEEZE::DEP` and pairs naturally with the [Compute](compute.md) system, which dispatches kernels, and the [Viewport](viewport.md), which owns rendering.
 

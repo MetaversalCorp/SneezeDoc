@@ -1,0 +1,18 @@
+{
+   "Container": "example-live",
+   "Services":
+   {
+      "Live": { "sConnect": "ws://localhost:8080/live" }
+   },
+   "Modules":
+   [
+      { "sUrl": "wasm/live.wasm" }
+   ],
+   "Primary":
+   {
+      "Camera":      { "dp3Position": [-5.0, 0.0, 1.6], "dq4Rotation": [0.0, 0.0, 0.0, 1.0] },
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data": {}
+}

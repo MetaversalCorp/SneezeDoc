@@ -3,22 +3,19 @@ title: Specifications
 tier: Specifications
 audience: [author, integrator, contributor]
 sources: []
-verified: ba4a610
+verified: 0104cd5
 ---
 
 # Specifications
 
-The exact formats the engine reads. Where the [Guides](../guides/index.md) and
-[Examples](../examples/index.md) teach by walking through working files, a
-specification defines every key, its type, its default, and what the engine does with
-a value it cannot accept, so that anyone can write a file, or a tool or service that
-produces one, without guessing.
+The exact formats the engine reads: every key, its type, its default, and what the engine
+does with a value it cannot accept. To learn how to use them, start with [Building
+Fabrics](../fabrics/index.md).
 
-## The specifications
-
-1. [MSF Node Tree Format](msf-node-tree.md) -- how the map nodes of a fabric are written
-   in JSON: node types, their keys, where each type may be placed, and the form a map
-   service sends. **Draft.**
+1. [MSF Fabric File Format](msf-fabric-file.md) -- the file itself: `Container`,
+   `Services`, `Modules`, `Primary`, and `Data`.
+2. [MSF Node Tree Format](msf-node-tree.md) -- the nodes inside it: types, keys, where each
+   may be placed, and the form a map service sends. **Draft.**
 
 ---
 

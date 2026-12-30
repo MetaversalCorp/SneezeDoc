@@ -6,7 +6,7 @@ sources:
   - src/deps/xr/XrRuntime.h
   - src/deps/xr/XrRuntime.cpp
   - src/deps/xr/XrRuntime_Stub.cpp
-verified: b487fd1
+verified: 0104cd5
 nav:
   prev: systems/compute.md
   next: systems/ui.md

@@ -5,7 +5,8 @@ audience: [contributor]
 sources:
   - src/sneeze/Engine.h
   - src/sneeze/Types.h
-verified: b487fd1
+  - src/sneeze/Thread.cpp
+verified: 0104cd5
 nav:
   prev: architecture/trust-and-isolation.md
   next: systems/engine.md
@@ -13,114 +14,107 @@ nav:
 
 # Coding Conventions
 
-This page is for contributors. Sneeze holds itself to a specific set of design principles and a distinctive code style, and both are deliberate — they are the reason the codebase reads consistently and tears down predictably. If you are going to read the source or add to it, these are the rules in force. They are not arbitrary preferences; several of them encode hard lessons (the threading rules in particular came from real crashes). Read this before the Systems and API tiers if you intend to contribute; read it after, as background, if you only intend to evaluate or embed.
-
-A warning up front: the style will look unusual if you are used to mainstream modern C++. It is internally consistent and applied uniformly. When in doubt, match the surrounding code.
+These are the rules Sneeze's own C++ follows. Read them before changing the engine, or to make sense of its names. They don't apply to fabrics: write modules in whatever style you like. The code will look unusual if you are used to mainstream C++, but it is consistent, so when in doubt, match what is around you.
 
 ---
 
-## Design principles
+## Design
 
-These are the architectural commitments. They shape *structure*, not just formatting.
-
-**Symmetry above all else.** Initialization and shutdown are exact mirrors. Whatever order you bring things up in, you tear them down in precise reverse — at every level: engine, context, subsystem, object. There are no exceptions. This is what makes failure handling and teardown a single, predictable path rather than a thicket of special cases. (See
-[Lifecycle](lifecycle.md).)
-
-**Add before init, remove after shutdown.** When a parent manages a list of owned children, it adds the child to the list *before* `Initialize` and removes it *after* teardown. A child must be visible to other threads during both its startup and its destruction. (See
-[Threading](threading.md) for the compositor/viewport case that makes this load-bearing.)
-
-**No leaky abstractions.** Module boundaries are hard. The renderer never includes windowing headers; the engine has no dependency on any windowing or input library; the host passes raw input deltas. Each module knows only its own concern.
-
-**Namespace everything.** All code lives in `namespace SNEEZE`, with sub-namespaces per module where appropriate (`SNEEZE::persona`, `SNEEZE::DEP`, …). No global symbols.
-
-**Prepare for concurrency.** Data structures are designed read/write-separable even when currently single-threaded, because GPU and multi-thread parallelism is coming.
-
-**Own the math.** `sneeze/Types.h` defines the canonical vector and quaternion types. Modules use these, never renderer- or library-specific types.
-
-**One pointer of ownership, one path to everything else.** An object stores a pointer to its *owner* and reaches everything else by walking up to the owner and back down. It does not cache convenience copies of things it can already reach. An agent reaches the engine via `Pool()->...->Engine()`, not a cached `m_pEngine`. This keeps ownership unambiguous.
+- **Shutdown mirrors startup**, exactly, at every level.
+- **Add before starting, remove after stopping.** See [Lifecycle](lifecycle.md#two-rules).
+- **One owner.** An object keeps a pointer to its owner and reaches everything else through it. It doesn't keep copies of pointers it could look up.
+- **Hard boundaries.** The engine knows nothing of windows, and the renderer's types stay in the renderer.
+- **Everything is in `namespace SNEEZE`.**
+- **Separate reading from writing** in data structures, even where only one thread uses them today.
+- **Use the engine's math types**, never a library's. They come from Eclips3.
 
 ---
 
-## The threading contract (do not "simplify")
+## Threads
 
-Two threading rules are written down precisely because well-meaning edits keep trying to undo them. Both are covered in depth in [Threading](threading.md); restated here as conventions:
+Two rules that well-meant cleanups tend to break:
 
-- **`THREAD::Wait` is not shutdown-aware.** Neither `Wait` overload reads the shutdown flag. Shutdown lives in the *predicate* a subclass passes to `Wait` (e.g. `Job()` / `Tick()`) and in the metronome loop — never inside `Wait`. Do not add `IsShutdown()` checks inside `Wait` or duplicate them in `Main()` lambdas.
-- **Every `THREAD` subclass calls `Join()` first in its own destructor.** Because C++ destroys derived members before the base destructor runs, the base `~THREAD()` join would be too late for any `Main()` that touches derived members. Join in the derived destructor, before its members are gone.
-
-If you find yourself "cleaning up" either of these, stop — they are correct as written.
+- **`THREAD::Wait` doesn't check for shutdown.** The condition passed to it does. Don't add a check inside `Wait` or around it.
+- **Every class derived from `THREAD` calls `Join ()` first in its destructor.** The base destructor is too late, because the derived members are already gone.
 
 ---
 
-## C++ style
+## Layout
 
-The style is consistent and uniformly applied. The headline rules:
+- Indent 3 spaces, never tabs.
+- Braces go on their own line, and so does `else`.
+- Put a space before `(`: `if (`, `Node_Add (`.
+- Put two spaces around `&&` and `||`: `if (a  &&  b)`.
+- Line up related declarations.
+- End initializer lists with a comma.
+- Keep a call or declaration on one line, however long.
+- Headers declare; `.cpp` files implement.
+- Return once, on the last line of the function.
+- Comment on why, not what.
+- Start every `.h` and `.cpp` with the Apache 2.0 header.
 
-**Layout**
+Assignments inside conditions need their own parentheses, because `=` binds more loosely than `&&`:
 
-- **3-space indentation.** Not 2, not 4, never tabs.
-- **Allman braces.** Opening `{` on its own line; `else` on its own line.
-- **Space before `(`** everywhere: `if (`, `for (`, `FunctionName (`.
-- **Double-space around `&&` and `||`:** `if (a  &&  b)`.
-- **Vertical alignment** of related declarations and initializer lists.
-- **No split lines.** Keep a call or declaration on one line regardless of length.
-- **No executable code in headers.** Headers declare; `.cpp` files implement.
+```cpp
+if ((m_pNetwork = new NETWORK (m_pEngine))  &&  m_pNetwork->Initialize (sPath))
+```
 
-**Naming**
+---
 
-- **Types, classes, constants: `ALL_CAPS`** — `ENGINE`, `FABRIC`, `MAP_OBJECT`, `RMCOBJECT`.
-- **Functions: capitalized** — `Initialize()`, `Node_Add()`.
-- **`Object_Action` method names** — the object first, then the action, then a qualifier: `Node_Add()`, `Fabric_Spawn()`, `Queue_Post_Fetch()`, `FrameBuffer_Capture()`. Getters drop the action: `Node_Root()`, `Fabric_Parent()`. Boolean getters use `IsX()`. Simple owner-pointer accessors are just the name: `Engine()`, `Scene()`.
-- **No Get/Set prefixes** — overload the same name for getter and setter: `AgentIndex()` / `AgentIndex(n)`.
-- **Parameter names match member names** — if the member is `m_nAgentIz`, the setter parameter is `nAgentIz`, so the relationship is visually obvious.
-- **No pluralized collections** — `m_apNode`, not `m_apNodes`; the prefix already says it is a collection. Qualify with purpose: `m_pFabric_Parent`, `m_pNode_Root`.
+## Names
 
-**Hungarian prefixes.** Every variable carries a type prefix; members add `m_`. The prefix carries the type so the rest of the name can describe *purpose*.
+- **Types and constants** are in capitals: `FABRIC`, `MAP_OBJECT`.
+- **Functions** start with a capital and put the object before the action: `Node_Add ()`, `Queue_Post_Fetch ()`.
+- **Getters and setters** share a name, without Get or Set: `Zoom ()` and `Zoom (fZoom)`. Yes-or-no getters start with `Is`.
+- **Parameters** match the member they set: `nAgentIz` sets `m_nAgentIz`.
+- **Collections** are singular: `m_apNode`, not `m_apNodes`.
+- **Names say what a thing is for.** The prefix already says what type it is.
+
+### Prefixes
+
+Members add `m_` in front.
 
 | Prefix | Type | Prefix | Type |
 |---|---|---|---|
-| `p` | pointer / object | `s` | string |
-| `n` | integer | `d` | double / float |
-| `b` | bool | `a` | array |
-| `tm` | time | `fn` | function |
-| `ump` | unordered_map | `map` | ordered map |
-| `mx` | mutex | `cv` | condition variable |
-| `th` | thread | `pth` | pointer-to-thread |
-| `tw` | (type) word / 48-bit object index | | |
+| `p` | Pointer or object | `s` | String |
+| `n` | Integer | `d` | Double |
+| `f` | Float | `b` | Boolean |
+| `a` | Array | `fn` | Function |
+| `ump` | Unordered map | `map` | Ordered map |
+| `mx` | Mutex | `cv` | Condition variable |
+| `th` | Thread | `pth` | Pointer to a thread |
+| `w`, `dw`, `qw` | 16-, 32-, and 64-bit words | `tw` | 48-bit index, held in 64 bits |
 
-**Control flow**
+They combine: `apNode` is an array of pointers.
 
-- **Single return at the end** of a function — one `return`, last line. No early returns.
-- **No narrating comments.** Comments explain non-obvious *intent*, trade-offs, or constraints the code cannot convey — never restate what the code plainly does.
+The Eclips3 math types have prefixes too:
 
-**Other**
+| Prefix | Type | Prefix | Type |
+|---|---|---|---|
+| `dp3` | `DPOINT3` | `dv3` | `DVECTOR3` |
+| `dq4` | `DQUAT4` | `dm33` | `DMATRIX33` |
 
-- **Cross-language invariance.** Class names and algorithms stay identical across the project's JavaScript and C++ implementations, so the two read the same.
-- **Apache 2.0 header** on every `.h` and `.cpp`.
+### Time
 
-> A footgun the conventions explicitly call out: `=` binds looser than `&&`, so an assignment-in-condition must be parenthesized — `if ((m_pX = new X ())  &&  m_pX->Initialize ()) { … }`. Without the inner parentheses the expression parses wrong.
+Time has several scales, and mixing them up is an easy mistake, so each has a prefix:
 
----
+| Prefix | Scale | Unit | Counted from |
+|---|---|---|---|
+| `ut` | Unix Time | 1 ms | 1970, UTC |
+| `wt` | Windows Ticks | 1/64 s | 1601, UTC |
+| `nt` | NT Time | 100 ns | 1601, UTC |
+| `tt` | Terrestrial Ticks | 1/64 s | J2000.0, in Terrestrial Time |
+| `mt` | Metaversal Time | 1/100 metaversal second | J2000.0 |
 
-## A note on C++ standard
-
-The engine core targets a conservative subset (broadly C++14-compatible: `std::thread`, `std::mutex`, `std::chrono`, `std::function`). Some C++17 usage exists (`std::optional`, `std::filesystem`, structured bindings), and a few third-party headers assume C++17 — those are isolated behind module boundaries. There is a standing intent to audit toward C++14 for broader compatibility; treat new core code as conservatively portable.
-
----
-
-## Where these show up
-
-You will see every rule above the moment you open a source file. The pimpl pattern (a public class holding a single `Impl*`) is used pervasively for the larger subsystems — `ENGINE`, `CONTEXT`, `SCENE`, `FABRIC`, `NODE`, `NETWORK`, `STORAGE`, `CONSOLE`, `VIEWPORT` — to keep public headers free of implementation detail. The [API tier](../api/index.md) documents each class's public surface; the implementation conventions here explain what you will find behind the `Impl`.
+A difference between two times adds `x`: `ttx` in 32 bits, and `dttx` in 64. The scene's clock and orbits use `tt`.
 
 ---
 
 ## See also
 
-- [Lifecycle](lifecycle.md) — symmetry and add-before-init in action.
-- [Threading Model](threading.md) — the full `Wait`/`Join` contract.
-- [Contributing](../guides/contributing.md) — repository layout and how to add a subsystem.
-- [Architecture Overview](overview.md) — the ownership discipline these rules serve.
+- [Contributing](../guides/contributing.md): where things go, and how to add to them.
+- [Threading](threading.md): the reasons behind the thread rules.
 
 ---
 
-[Home](../Home.md) · Prev: [Trust & Isolation](trust-and-isolation.md) · Next: [Engine system](../systems/engine.md)
+[Home](../Home.md) · Prev: [Trust & Isolation](trust-and-isolation.md) · Next: [Engine](../systems/engine.md)

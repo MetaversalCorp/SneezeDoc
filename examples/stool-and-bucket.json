@@ -1,0 +1,53 @@
+{
+   "Container": "example-stool-bucket",
+   "Services": {},
+   "Modules":
+   [
+      { "sUrl": "wasm/map.wasm" }
+   ],
+   "Primary":
+   {
+      "Ambient":     { "fBrightness": 0.05, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.5,  "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data":
+   {
+      "Scene":
+      {
+         "sType": "physical",
+         "wsName": "Stool",
+         "Resource": { "sReference": "assets/Stool.glb" },
+         "dd3Bound": [0.3, 0.32, 0.43],
+         "aChild":
+         [
+            {
+               "sType": "physical",
+               "wsName": "Bucket",
+               "Resource": { "sReference": "assets/Bucket.glb" },
+               "dp3Position": [0.0, 0.0, 0.428],
+               "dd3Bound": [0.25, 0.24, 0.21]
+            },
+            {
+               "sType": "spot-light",
+               "wsName": "Fill Light",
+               "dp3Position": [-0.5, -0.45, 0.514],
+               "dq4Rotation": [0.0, -0.0119, 0.3582, 0.9336],
+               "rgbColor": "B8CCFF",
+               "fBrightness": 0.4,
+               "fAngleOpening": 40.0,
+               "fAngleFalloff": 12.0
+            },
+            {
+               "sType": "spot-light",
+               "wsName": "Rim Light",
+               "dp3Position": [-0.15, 0.55, 0.814],
+               "dq4Rotation": [0.0, 0.2846, -0.5489, 0.786],
+               "rgbColor": "FFE0B0",
+               "fBrightness": 0.4,
+               "fAngleOpening": 35.0,
+               "fAngleFalloff": 10.0
+            }
+         ]
+      }
+   }
+}

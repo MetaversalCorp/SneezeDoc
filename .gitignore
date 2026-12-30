@@ -12,8 +12,15 @@ builds/
 # Rust/Cargo build output (WASM test modules)
 tests/wasm/*/target/
 
-# Compiled WASM binaries (rebuilt from source)
+examples/wasm/*/target/
+
+# Node packages
+node_modules/
+
+# Compiled WASM binaries (rebuilt from source), except the ones the examples load
 *.wasm
+!examples/wasm/*.wasm
+!skills/spatial-fabrics/template/wasm/map.wasm
 
 # IDE and editor files
 .vs/

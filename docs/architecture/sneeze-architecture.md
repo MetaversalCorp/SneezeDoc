@@ -201,7 +201,8 @@ The mechanics of how overlay composition is coordinated across the SOM remain an
 
 Fabrics are connected, streamed, and disconnected as the user moves through the world. The browser does not "load" a fabric the way a web browser loads a page. Instead, it opens a streaming connection, receives continuous updates for as long as the fabric is relevant, and disconnects when the user has moved on. There is no "page load complete" moment. The scene is always in motion, always being composed.
 
-![architecture-fig-3-6.png](figures/architecture-fig-3-6.png)
+*(This figure is in the [PDF](https://cdn.rp1.com/product/Open-Metaverse-Browser-Architecture.pdf).)*
+
 
 ***Figure 3.6:** Spatial fabric composition. Hierarchical fabrics and overlays all contribute to the user's unified scene. Solid lines represent direct fabric connections. Dashed lines represent overlay superimposition.*
 
@@ -417,7 +418,8 @@ The architecture described in this document is being built as *Sneeze*, the OMBI
 
 The MBE's architecture is organized into five layers, from hardware at the bottom to content creation at the top. The boundaries between layers are the architecture. Each boundary exists for a specific reason, and the section below explains each layer's role and why the boundary between it and its neighbors is drawn where it is.
 
-![architecture-fig-8.png](figures/architecture-fig-8.png)
+*(This figure is in the [PDF](https://cdn.rp1.com/product/Open-Metaverse-Browser-Architecture.pdf).)*
+
 
 ***Figure 8:** Five-layer system architecture. The SOM is the central API through which all other subsystems interact. WASM's dotted lines represent indirect access through browser-mediated host functions. Wasmtime and a rendering engine ships with each vendor’s browser in Layer 3.*
 
@@ -504,7 +506,8 @@ Each spatial fabric's map service and each service anchored within a spatial fab
 
 Each spatial fabric and each service owns a branch of the SOM tree. Ownership is hierarchical and strictly enforced.
 
-![architecture-fig-9-3.png](figures/architecture-fig-9-3.png)
+*(This figure is in the [PDF](https://cdn.rp1.com/product/Open-Metaverse-Browser-Architecture.pdf).)*
+
 
 *WRITE: each owner can modify only its own subtree. READ: all services can read the full tree (subject to per-branch permissions).*
 
@@ -692,7 +695,8 @@ The issues stated above create four non-negotiable requirements:
 | Failure handling | Traps caught by the MBE; failing service does not affect others |
 | API contract | WASM imports (MBE → module) and exports (module → MBE), typed and verified at load |
 
-![architecture-fig-12-2.png](figures/architecture-fig-12-2.png)
+*(This figure is in the [PDF](https://cdn.rp1.com/product/Open-Metaverse-Browser-Architecture.pdf).)*
+
 ***Figure 12.2:** MBE runtime architecture. WASM service instances access the SOM through host functions (read/write); ANARI reads the SOM through shared arrays (read only) and delegates to the rendering engine, which issues draw calls to the platform's GPU API. Each WASM instance runs on its own thread with isolated linear memory. RMAP connects each service to its backend.*
 
 #### 12.3 Host Function Surface
@@ -1280,7 +1284,8 @@ The mechanics:
 - \*\*Terms of service. \*\*Services publish their terms in a standardized format. The browser handles presentation: auto-accept if terms match user-defined policy, prompt for review, or reject and skip the service. Agreement is recorded as a signed acknowledgment.
 
 
-![architecture-fig-18-3.png](figures/architecture-fig-18-3.png)
+*(This figure is in the [PDF](https://cdn.rp1.com/product/Open-Metaverse-Browser-Architecture.pdf).)*
+
 ***Figure 18.3:** Identity flow. The identity service provider stores credentials and the DID registry provides decentralized verification. The browser acts as a conduit — caching credentials locally and presenting them to services on the user's behalf. Credential issuers verify real-world identity; services never see more than the browser chooses to disclose.*
 
 #### 18.4 Root Identity vs. Personas

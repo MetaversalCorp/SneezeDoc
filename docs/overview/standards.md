@@ -3,7 +3,7 @@ title: The Standards Sneeze Builds On
 tier: Overview
 audience: [evaluator, integrator, contributor]
 sources: []
-verified: 92fdc1c
+verified: 0104cd5
 nav:
   prev: overview/core-concepts.md
   next: architecture/overview.md
@@ -31,9 +31,9 @@ This matters because it cleanly separates the engine from the renderer. The same
 
 ### GPU interchange — an open shader/compute bytecode (SPIR-V)
 
-Content providers ship visual effects and parallel compute as **SPIR-V**, the Khronos standard binary format for GPU shaders and compute kernels. SPIR-V is to the GPU what WASM is to the CPU: a portable, verifiable bytecode rather than vendor source code.
+The format for visual effects and parallel compute is **SPIR-V**, the Khronos standard binary format for GPU shaders and compute kernels. SPIR-V is to the GPU what WASM is to the CPU: a portable, verifiable bytecode rather than vendor source code.
 
-The engine's responsibility at runtime is **validation** — rejecting malformed or malicious SPIR-V before it ever reaches a GPU driver. Accepting raw bytecode from strangers and handing it to a driver unchecked would be reckless; validation is the spatial equivalent of a browser sandboxing untrusted script. See the [SPIR-V system](../systems/spirv.md).
+The engine's responsibility at runtime is **validation** — rejecting malformed or malicious SPIR-V before it ever reaches a GPU driver. Accepting raw bytecode from strangers and handing it to a driver unchecked would be reckless; validation is the spatial equivalent of a browser sandboxing untrusted script. Today the engine uses SPIR-V only for its own kernels: a fabric has no way to supply a shader yet. See the [SPIR-V system](../systems/spirv.md).
 
 ### GPU compute — portable parallel dispatch (SPIR-V via a compute dispatcher)
 
@@ -41,17 +41,17 @@ Some browser-internal work is massively parallel — physics, spatial audio, pro
 
 ### Device I/O — an open XR device API (OpenXR)
 
-VR and AR hardware — headsets, controllers, hand and eye tracking — is reached through **OpenXR**, the Khronos standard for XR device access. One API spans every conforming headset and tracker, so the engine is not locked to a single hardware vendor's SDK. OpenXR is effectively indispensable here: there is no realistic vendor-neutral alternative. See the [XR system](../systems/xr.md).
+VR and AR hardware — headsets, controllers, hand and eye tracking — is reached through **OpenXR**, the Khronos standard for XR device access. Today the engine detects a headset but does not draw to it. One API spans every conforming headset and tracker, so the engine is not locked to a single hardware vendor's SDK. OpenXR is effectively indispensable here: there is no realistic vendor-neutral alternative. See the [XR system](../systems/xr.md).
 
 ### Sandboxed execution — portable, isolated code (WebAssembly)
 
-Service logic arrives as **WebAssembly (WASM)** — portable, sandboxed bytecode. Each connected fabric runs its modules with isolated memory, a CPU budget, and tightly controlled access to engine capabilities. A misbehaving or malicious module cannot crash the engine, read another fabric's data, or touch the file system. WASM is the execution counterpart to the web's JavaScript sandbox, but language-agnostic: a module can be authored in Rust, C++, or anything that targets WASM. See the [WASM system](../systems/wasm.md).
+Service logic arrives as **WebAssembly (WASM)** — portable, sandboxed bytecode. Each connected fabric runs its modules with isolated memory and tightly controlled access to engine capabilities. A module cannot read another signer's data or touch the file system. Limits on processor time and memory are planned but not in place; see [Trust & Isolation](../architecture/trust-and-isolation.md#what-is-not-finished). WASM is the execution counterpart to the web's JavaScript sandbox, but language-agnostic: a module can be authored in Rust, C++, or anything that targets WASM. See the [WASM system](../systems/wasm.md).
 
 *Why WASM and not a scripting language?* Because the engine must run **untrusted** code from many sources at interactive rates with hard isolation and resource limits. WASM was designed for exactly that — fast, sandboxed, multi-tenant execution with memory isolation and fuel-based CPU metering — and it does not impose a particular source language on content authors.
 
 ### Fabric connectivity — an open service-access protocol (SMAP)
 
-Connecting to a fabric's services without knowing each service's underlying network protocol requires an abstraction over the network itself. **SMAP** (Service Model Access Protocol) is that layer: a driver model that lets the engine talk to any conforming spatial fabric regardless of transport. SMAP is on the roadmap rather than implemented today, but it is the planned seam between the engine and the open service ecosystem.
+Connecting to a fabric's services without knowing each service's underlying network protocol requires an abstraction over the network itself. **SMAP** (Service Model Access Protocol) is that layer: a driver model that lets the engine talk to any conforming spatial fabric regardless of transport. SMAP is on the roadmap rather than implemented today, but it is the planned seam between the engine and the open service ecosystem. Until then, [map services](../systems/map-services.md) are reached through RMAP, an existing protocol from RP1, and everything else through ordinary HTTP, WebSocket, and Socket.IO.
 
 ---
 
@@ -60,7 +60,9 @@ Connecting to a fabric's services without knowing each service's underlying netw
 Beyond the core abstractions, the engine leans on a few more open building blocks:
 
 - **JSON** for all manifest and document data — the MSF manifest payload and the per-source storage documents are JSON.
-- **JWS (RFC 7515)** — the MSF manifest is a JSON Web Signature in compact serialization, with the signer's X.509 certificate chain embedded in the standard `x5c` header. This is how a fabric proves who published it. See [MSF](../systems/msf.md).
+- **glTF** — 3D models, as `.glb` or `.gltf`, including the VRM format for avatars.
+- **HTTP, WebSocket, and Socket.IO** — how modules talk to servers.
+- **JWS (RFC 7515)** — a signed MSF file is a JSON Web Signature in compact serialization, with the signer's X.509 certificate chain embedded in the standard `x5c` header. This is how a fabric proves who published it. See [MSF](../systems/msf.md).
 - **X.509 / PKI** — certificate chains and the operating system's trust store are how signer identity is anchored to real-world organizations.
 - **Standard image formats** (PNG, JPEG, and others) for textures, decoded into RGBA pixels for the renderer.
 

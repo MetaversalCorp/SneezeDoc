@@ -11,7 +11,8 @@ sources:
   - src/context/msf/Chain.cpp
   - src/context/scene/AccessControl.h
   - src/context/scene/AccessControl.cpp
-verified: b487fd1
+  - src/deps/wasm/HostFunctions.cpp
+verified: 5c6bf69
 nav:
   prev: architecture/threading.md
   next: architecture/conventions.md
@@ -19,123 +20,74 @@ nav:
 
 # Trust & Isolation
 
-The defining hard problem of a metaverse browser is this: it runs **code from strangers**, from many strangers at once, composited into one shared space — and it must do so without letting any of them harm the user, the engine, or each other. A web browser solved the analogous problem for documents with two pillars: **trust without knowledge** (you can safely visit a site you have no relationship with) and **isolation** (one site cannot read or break another). Sneeze rebuilds both pillars for spatial content. This page explains how: how a source proves who it is, how much that proof is trusted, and how the engine keeps each source boxed in.
-
-The two questions to keep separate: **"who is this?"** (identity and trust) and **"what may it touch?"** (isolation and access control). They are related but distinct, and the engine handles them in different layers.
+A metaverse browser runs code from people the user has never heard of, several of them at once, in one shared space. This page explains how the engine works out who wrote each part, what that code is able to reach, and which protections are not finished.
 
 ---
 
 ## Why this is harder than the web
 
-A web page is one origin in one sandbox; the browser keeps origins apart by putting each in its own box. The SOM inverts that: **many untrusted sources contribute objects to one shared 3D scene.** They are not in separate windows — they are interleaved in a single coordinate space the user stands inside. So isolation cannot simply be "one box per page." It has to be *per-source ownership of branches within a shared tree*, with access control enforced at the branch level. That is the architectural reason the engine has a dedicated identity object (the container) and a dedicated access-control layer, rather than relying on process or window isolation alone.
+A web page gets a rectangle of its own. Fabrics share a room. One signer's lamp stands on another's table, and neither has agreed to trust the other. The engine can't separate them by window, so it separates them by **owner**.
 
 ---
 
-## Identity: who signed this?
+## Who wrote it?
 
-Every fabric arrives as a signed manifest — an **MSF** file, which is JSON wrapped as a JWS (JSON Web Signature) with the publisher's full X.509 certificate chain embedded in the `x5c` header. The [MSF system](../systems/msf.md) covers the format; the trust-relevant points:
+A signed [MSF](../systems/msf.md) file carries its signer's certificate. The engine asks two questions:
 
-- **The publisher's identity is the hash of its public key.** Specifically, the engine computes `SHA-256` of the leaf certificate's `SubjectPublicKeyInfo` (SPKI) — the **fingerprint**. This is the durable identity of the organization behind the fabric.
-- **Hashing the key, not the certificate, is deliberate.** Certificates expire and get re-issued; the key pair can stay the same across renewals. By identifying an organization by its key, the engine recognizes the same publisher before and after a certificate renewal. The fingerprint is also independently reproducible — the engine, the signing tool, and any third-party verifier compute the same value for the same key.
+1. **Is the signature right?** If so, the file is exactly what the certificate's owner signed.
+2. **Does the certificate lead to an authority this computer trusts?** If so, someone has checked who the owner is.
 
-Verification is two explicit steps after parsing: `VerifySignature()` (the bytes were signed by the leaf certificate's key) and `VerifyChain()` (the certificate chain validates against the operating system's trust store, and has not expired). Parsing is separate from verifying so the engine can inspect a manifest before deciding to trust it.
-
----
-
-## Trust: how much do we believe it?
-
-Verification does not produce a yes/no — it produces a **trust level**. The `eTRUST` ladder (declared in `include/Container.h`) ranks a source from "actively distrusted" to "fully trusted":
+The answers become a level:
 
 | Level | Meaning |
 |---|---|
-| `kTRUST_NONE` | No trust established (initial / unset). |
-| `kTRUST_UNTRUSTED` | Signature is invalid — the content was not signed by the key it claims. |
-| `kTRUST_UNVERIFIED` | Signature valid, but the certificate chain does not validate against the trust store. |
-| `kTRUST_EXPIRED` | Chain is otherwise trusted but a certificate has expired. |
-| `kTRUST_VERIFIED` | Signature valid and chain trusted and current — a fully verified source. |
-| `kTRUST_ROOT` | The engine's own structural root container (the scene's anchor), trusted implicitly. |
+| `kTRUST_UNTRUSTED` | Unsigned, or the signature is wrong |
+| `kTRUST_UNVERIFIED` | Properly signed, by someone nobody vouches for. Self-signed certificates land here |
+| `kTRUST_EXPIRED` | Trusted, but a certificate is out of date |
+| `kTRUST_VERIFIED` | Trusted and current |
+| `kTRUST_ROOT` | The engine itself |
 
-When the context opens a container for a verified manifest, it maps the verification results onto this ladder: a bad signature yields `UNTRUSTED`, an untrusted chain yields `UNVERIFIED`, an expired-but-otherwise-good chain yields `EXPIRED`, and full success yields `VERIFIED`. The structural root fabric the scene creates for itself uses a synthetic `ROOT` container.
+**The level informs; it doesn't block.** A fabric at any level loads and runs. The host can read the level and decide what to tell the user.
 
-The trust level is recorded on the container's identity and is available to the rest of the engine to gate behavior. Richer enforcement (e.g. refusing to run modules below a threshold, or visually marking untrusted content) builds on this primitive.
+A signer is recognized by the hash of their **public key**, so a renewed certificate for the same key is still the same signer.
 
-> **Current state.** The verification machinery is implemented and runs, but pending a real trusted signing certificate for test content, the container-open path currently pins the trust level (to `kTRUST_EXPIRED`) rather than acting on the computed result. This is a clearly-marked temporary stopgap; the ladder and the verification that feeds it are real.
-
----
-
-## The container: one identity, one sandbox
-
-The **container** is where identity becomes enforcement. It is the runtime envelope of one signed source: it carries the verified **CID** (fingerprint, organization, organization hash, container name, persona hash, trust level) and holds the per-source resources that must never leak between sources. It **owns** that source's **WASM store** (its module instances) directly, and it opens per-source **handles** onto the three engine-wide singletons — a **`CACHE`** onto the network, a **`SILO`** onto storage, and a **`STREAM`** onto the console. The singletons are shared across every context, but the handles, and the identity-keyed disk paths they resolve to, are the source's alone: one source can never read another's cached files, stored documents, or log stream, because each handle is scoped to a CID whose disk key is derived from the publisher's certificate fingerprint and the persona.
-
-Two properties make the container the isolation boundary:
-
-1. **Pooled by identity.** Containers are keyed by their CID, so all fabrics from the same organization share one container — one sandbox, one storage scope, one log stream — and fabrics from *different* organizations never do. "Same publisher = same box; different publisher = different box" is enforced structurally.
-2. **Persona-scoped.** The CID includes a hash of the logged-in persona, so the same organization's data is partitioned per user on a shared machine. See [Persona](../systems/persona.md).
-
-A fabric is *bound to* a container; the fabric is the source's branch of the scene, the container is the source's security identity. The [Container system](../systems/container.md) covers reference counting and lifecycle.
+Modules are covered too. The signed file lists each module's hash, and a module that doesn't match is not run. So a signature on the file is a signature on the code.
 
 ---
 
-## Execution isolation: the WASM sandbox
+## What can it reach?
 
-A source's logic runs as **WebAssembly** inside its container's sandbox. WASM gives the engine the execution-isolation pillar:
+Each identity gets a [container](../systems/container.md), and the container is the boundary.
 
-- **Memory isolation** — each module instance has its own linear memory; it cannot read or write another source's memory, the engine's memory, or the file system.
-- **Capability control** — a module can only affect the world through the engine's **host functions**, a deliberately small, controlled surface (create a node, read/write *its own* storage, log to *its own* console). It has no ambient authority.
-- **Resource limits (planned)** — WASM's fuel metering (CPU budget) and memory caps are proven in the runtime's test suite but not yet wired into per-source store creation; they are the mechanism for bounding a misbehaving module's resource use.
+**Code** runs as WebAssembly, with its own memory. It can't touch the engine's memory, another module's, or the computer. All it can do is call the engine, through the calls the engine offers.
 
-The [WASM system](../systems/wasm.md) details the runtime, the per-identity stores, and the host-function surface (and what of it is wired today).
+**Saved data, cached files, and logs** are kept in folders named after the signer's key and the user. A module has no way to name another signer's folder.
 
----
+**The scene** is divided by node tables. A module refers to nodes by number, and the engine looks the number up in the module's own container. Another signer's nodes aren't in that table, so there is no number that reaches them.
 
-## Scene isolation: per-branch access control
+**The network is open.** A module can contact any server, and there is no equivalent of the web's same-origin rule. The server sees the user's IP address, as it would with a web page.
 
-Because all sources share one SOM, the engine needs rules for which source may read or modify which node. That is the job of the **access-control** layer (`AccessControl.h/.cpp` in the scene module). Its model:
-
-- **Ownership by fabric.** Each node belongs to a fabric, which is bound to a container. A WASM module may freely modify nodes in *its own* fabric.
-- **Private branches.** Nodes (and fabrics) can be marked **private**, which restricts their visibility across container boundaries — one source's private content is not exposed to another source's code.
-- **Browser-internal bypass.** Operations originating from the engine itself (no owning container) bypass these checks — the engine is trusted; only content code is constrained.
-
-The access-control functions (`CanRead` / `CanWrite` for nodes and fabrics) are the chokepoint the host functions consult before letting module code touch the scene. They are defined and ready; wiring every host function to call them is part of the in-progress host-function work.
-
-```mermaid
-flowchart TD
-  Msf["MSF manifest (signed JSON + x5c chain)"] --> Verify["VerifySignature + VerifyChain"]
-  Verify --> Trust["eTRUST level"]
-  Trust --> CID["CID (fingerprint = SHA-256 of public key, + persona hash)"]
-  CID --> Container["CONTAINER (pooled by identity)"]
-  Container --> Sandbox["WASM sandbox (memory isolation, host-function capabilities)"]
-  Container --> Silo["SILO handle -> STORAGE singleton (identity-scoped)"]
-  Container --> Stream["STREAM handle -> CONSOLE singleton (identity-scoped)"]
-  Container --> Cache["CACHE handle -> NETWORK singleton (identity-scoped)"]
-  Sandbox --> AC["AccessControl: CanRead / CanWrite per node/fabric"]
-  AC --> SOM["shared SOM"]
-```
+Fabrics with the same signer *and* the same container name share a container, and can reach each other's data. Use different names to keep them apart.
 
 ---
 
-## Putting it together
+## What is not finished
 
-A source proves its identity by signing its manifest; the engine verifies that signature and chain and assigns a trust level; identity plus persona becomes a CID; the CID selects (or creates) a container that is the source's sole sandbox; the source's code runs inside that sandbox with no authority beyond a small host-function surface; and every touch that surface makes on the shared scene is gated by per-branch access control. **Trust without knowledge** comes from the signature-and-verification chain; **isolation** comes from the container-plus-sandbox-plus-access-control stack. Both pillars, rebuilt for a shared 3D world.
+Take these into account before running content you don't trust:
 
----
-
-## Current limitations
-
-- Trust level is temporarily pinned at container-open (above).
-- WASM fuel/memory limits are proven but not yet applied per source.
-- Host functions do not yet consistently call the access-control checks; the checks exist, the wiring is in progress.
-- There is no UI surface yet for communicating trust level to the user — that is host/UI work built on the `eTRUST` primitive.
+- **No limit on processor time or memory.** A module stuck in a loop holds up its container, and one that keeps allocating can exhaust memory. The WebAssembly runtime supports limits, but they aren't switched on.
+- **No limit on storage.**
+- **Private nodes and fabrics aren't enforced.** `AccessControl.cpp` has the rules for one source reading another's nodes, but nothing calls it yet. At present no module can read another container's nodes at all.
+- **No permission prompts.** A panel can show the camera, for example, and the only prompt is the operating system's.
+- **The user's identity is only a name.** See [Persona](../systems/persona.md).
 
 ---
 
 ## See also
 
-- [MSF system](../systems/msf.md) — signing, the `x5c` chain, and verification mechanics.
-- [Container system](../systems/container.md) — the identity/sandbox object and its lifecycle.
-- [WASM system](../systems/wasm.md) — execution isolation and host functions.
-- [Fabric Loading](fabric-loading.md) — where verification and container-open sit in the flow.
-- [API: MSF](../api/msf/MSF.md), [API: CONTAINER](../api/container/CONTAINER.md).
+- [Example 03: signing a fabric](../examples/03-signing.md).
+- [MSF](../systems/msf.md), [Container](../systems/container.md), and [WASM](../systems/wasm.md).
+- [C++ API](../api/index.md).
 
 ---
 

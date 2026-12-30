@@ -1,10 +1,13 @@
 [package]
 name = "map"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib"]
+
+[dependencies]
+sneeze = { git = "https://github.com/MetaversalCorp/SneezeSDK_Rust", tag = "v0.3.0" }
 
 [profile.release]
 opt-level = "s"

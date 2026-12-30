@@ -3,7 +3,7 @@ title: What is the Open Metaverse Browser?
 tier: Overview
 audience: [evaluator, integrator, contributor]
 sources: []
-verified: 92fdc1c
+verified: 0104cd5
 nav:
   prev: Home.md
   next: overview/core-concepts.md
@@ -126,11 +126,11 @@ Throughout this wiki, "the host" or "the host application" means whatever progra
 
 When you visit a space, what is actually delivered to the engine? Not a finished 3D model, and not a video stream, but something closer to how a web page is delivered: a manifest plus code.
 
-A space is called a **spatial fabric**. It is described by a small signed file that the engine fetches first. That file names the **services** the fabric is composed of (a service is one unit of functionality within the space — a region of terrain, a presence system, an inventory tracker, a safety-zone alert, an AI assistant) and points to the **code modules** that implement them. Those modules are WebAssembly — portable, sandboxed bytecode — so the space's logic runs inside the engine without being trusted to behave. The engine downloads each module, verifies it against the fabric's signature, and runs it in an isolated sandbox where it cannot read other spaces' data, touch the file system, or crash the browser.
+A space is called a **spatial fabric**. It is described by a small file, usually signed, that the engine fetches first. That file lists the **code modules** that build the space and the **services** they connect to (a service is one unit of functionality — a region of terrain, a presence system, an inventory tracker, a safety-zone alert, an AI assistant). Those modules are WebAssembly — portable, sandboxed bytecode — so the space's logic runs inside the engine without being trusted to behave. The engine downloads each module, checks it against the hash in that file, and runs it in an isolated sandbox where it cannot read other publishers' data or touch the file system.
 
 The running code does not draw anything directly. Instead it builds and updates the **scene object model** (SOM) — the engine's internal tree of everything in the world, analogous to the DOM that a web page builds in a browser. The engine's renderer walks that tree and produces pixels. Just as web page code manipulates the DOM rather than painting to the screen, a space's code manipulates the SOM and the engine handles the drawing. The [Scene system](../systems/scene.md) is the implementation of this model and is one of the most important parts of the engine.
 
-Finally, fabrics are not "loaded" and "unloaded" like pages. They are *connected, streamed, and disconnected* as you move. There is no "page load complete" moment — the scene is always in motion, always being composed from whichever fabrics are currently relevant. The defining discovery mechanism is **proximity**: moving near something is what triggers connecting to it — the spatial analog of following a link.
+Finally, fabrics are not "loaded" and "unloaded" like pages. They are *connected, streamed, and disconnected* as you move. There is no "page load complete" moment — the scene is always in motion, always being composed from whichever fabrics are currently relevant. The defining discovery mechanism is to be **proximity**: moving near something is what triggers connecting to it — the spatial analog of following a link. ([Core Concepts](core-concepts.md#proximity) says how much of this works today.)
 
 ---
 
@@ -159,7 +159,7 @@ A neutral client only stays neutral if the things it depends on are themselves o
 
 Each is the "open by default" choice in its domain, and each lets the engine run across hardware without being locked to a GPU vendor, headset maker, or operating system. The reasoning behind each choice is in [The Standards Sneeze Builds On](standards.md).
 
-The same principle drives the trust model. Because content arrives as code from strangers, the engine cannot simply run it. Every spatial fabric is cryptographically signed; the engine verifies that signature and the certificate chain behind it before trusting the content, establishing a stable, verifiable identity for whoever published the space. This is covered in [Trust & Isolation](../architecture/trust-and-isolation.md).
+The same principle drives the trust model. Content arrives as code from strangers, so the engine keeps it in a sandbox and works out who wrote it. A spatial fabric can be cryptographically signed; the engine checks that signature and the certificate chain behind it, establishing a stable, verifiable identity for whoever published the space. This is covered in [Trust & Isolation](../architecture/trust-and-isolation.md).
 
 These open requirements are sometimes summarized as the *five non-negotiables* of an open metaverse, articulated directly by the enterprises that need it: **interoperability** (build to the standard, run in any conforming browser), **device independence** (the same services on glasses, headset, desktop, and phone), **ownership** (users own their data and identity; providers own their customers and revenue, with no platform toll), **frictionless access** (browse-to-enter, no installs), and **open tooling** (anyone can create and deploy without permission).
 

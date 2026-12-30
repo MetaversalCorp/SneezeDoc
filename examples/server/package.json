@@ -1,0 +1,11 @@
+{
+   "name": "sneeze-examples-server",
+   "version": "1.0.0",
+   "private": true,
+   "description": "Local server for the spatial fabric examples, and the back ends of the live-data and shared-space examples",
+   "type": "module",
+   "license": "Apache-2.0",
+   "engines": { "node": ">=18" },
+   "scripts": { "start": "node server.js" },
+   "dependencies": { "ws": "^8.18.0" }
+}

@@ -3,23 +3,65 @@ title: Examples
 tier: Examples
 audience: [author]
 sources: []
-verified: 10a5afd
+verified: 0104cd5
+nav:
+  next: examples/01-stool.md
 ---
 
 # Spatial Fabric Examples
 
-Hands-on, copy-and-edit walkthroughs for building spatial fabrics. Where the [Guides](../guides/index.md) explain the authoring path in concept, these examples give you a complete, working fabric you can read line by line, copy, and change. They are ordered from the simplest possible scene to progressively richer ones, so read them in order the first time through.
+Complete, working fabrics to open, read, and change. Each adds one idea to the one before.
+[Building Fabrics](../fabrics/index.md) explains the ideas; these show them at work.
 
-Each example is a self-contained folder in the repository under `examples/`, containing the fabric source you can copy and a walkthrough that explains every piece. The fabrics and their shared assets are also hosted for loading at `https://cdn.rp1.com/sneeze/examples/`.
+| Example | Fabric | What it adds |
+|---|---|---|
+| [01 - A Single Stool](01-stool.md) | `stool.json` | The smallest fabric that shows something |
+| [02 - A Bucket on the Stool](02-stool-and-bucket.md) | `stool-and-bucket.json` | Child nodes, positions, and lights |
+| [03 - Publishing a Signed Fabric](03-signing.md) | `signed-stool-and-bucket.msf` | Pinning a module, and signing |
+| [04 - A Panel with Buttons](04-counter.md) | `panel.json`, `counter.json` | A module of your own, panels, clicks, and storage |
+| [05 - Live Data](05-live-data.md) | `live.json` | A server, and visitors who share what they see |
+| [06 - Fabrics Inside a Fabric](06-attachments.md) | `attachments.json` | One fabric that contains two others |
+| [07 - Using a Web API](07-web-api.md) | `weather.json` | Asking a web service for data |
+| [08 - Visitors Who See Each Other](08-shared-space.md) | `shared.json` | The camera, and a cube for each visitor |
+| [09 - A World from a Map Service](09-map-service.md) | `solar-system.json` | A world loaded from a server as you approach |
 
-## The examples
+---
 
-1. [A Single Stool](01-stool.md) -- the smallest fabric that puts something real on screen: one 3D model, described as data, with no code and no lights of your own. It introduces the parts every other example builds on: the container, modules, the `Data` node tree, attaching a model to a node, and how relative addresses resolve.
-2. [A Bucket on the Stool](02-stool-and-bucket.md) -- turns the single node into a small tree: a bucket and two spot lights become children of the stool. It introduces `Children`, placing a node precisely with a `Transform`, and the two ways to light a scene: scene-global ambient and directional light in the `primary` block, and placed spot lights you aim at the scene.
-3. [Publishing a Signed Fabric](03-signing.md) -- takes that same scene and prepares it for the world. It introduces pinning a module to an exact version with a hash, the signing credentials (the test certificates and how to get your own), and signing the fabric into a `.msf` using the browser's built-in signing.
-   - [Building SignMsf from source](building-signmsf.md) -- an optional side page for building the standalone signing tool from the Sneeze source, instead of using the browser.
+## Running them
 
-More examples follow these, each adding a single new idea.
+You need [Node.js](https://nodejs.org) 18 or later.
+
+```bash
+git clone https://github.com/MetaversalCorp/SneezeDoc
+cd SneezeDoc/examples/server
+npm install
+npm start
+```
+
+Then open `http://localhost:8080/stool.json` in Rubidium, or any of the other names above.
+[Quickstart](../fabrics/quickstart.md) has the steps in full.
+
+---
+
+## What is in the folder
+
+```text
+examples/
+   *.json, *.msf      the fabrics
+   assets/            the models
+   wasm/              the built modules, and a folder of Rust source for each
+   server/            the local server, and the back ends of examples 05 and 08
+   certs/             a test key and certificates, for example 03
+   build.js           builds the modules
+```
+
+To rebuild the modules after changing one, install Rust as described in
+[Modules](../fabrics/modules.md#set-up), then, from `examples`:
+
+```bash
+node build.js            # every module
+node build.js counter    # one module
+```
 
 ---
 

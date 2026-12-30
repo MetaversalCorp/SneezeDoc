@@ -1,0 +1,25 @@
+{
+   "Container": "my-garden",
+   "Services": {},
+   "Modules": [ { "sUrl": "wasm/map.wasm" } ],
+   "Primary":
+   {
+      "Camera":      { "dp3Position": [-4.0, 0.0, 1.6], "dq4Rotation": [0.0, 0.0, 0.0, 1.0] },
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data":
+   {
+      "Scene":
+      {
+         "sType": "physical",
+         "wsName": "Garden",
+         "dd3Bound": [4.0, 4.0, 3.0],
+         "aChild":
+         [
+            { "sType": "physical", "wsName": "Stool", "Resource": { "sReference": "assets/Stool.glb" }, "dp3Position": [0.0, 0.0, 0.0], "dd3Bound": [0.3, 0.32, 0.43] },
+            { "sType": "point-light", "wsName": "Lamp", "dp3Position": [0.0, 0.0, 2.5], "fBrightness": 10.0, "rgbColor": "FFE0B0", "dd3Bound": [0.1, 0.1, 0.1] }
+         ]
+      }
+   }
+}

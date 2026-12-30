@@ -1,0 +1,14 @@
+{
+   "Container": "example-counter",
+   "Services": {},
+   "Modules":
+   [
+      { "sUrl": "wasm/counter.wasm" }
+   ],
+   "Primary":
+   {
+      "Ambient":     { "fBrightness": 0.4, "rgbColor": "FFFFFF" },
+      "Directional": { "fBrightness": 0.6, "rgbColor": "FFFFFF", "dq4Rotation": [0.0, 0.5808, 0.6663, 0.468] }
+   },
+   "Data": {}
+}

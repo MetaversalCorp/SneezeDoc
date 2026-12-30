@@ -2,36 +2,45 @@
 title: Systems
 tier: Systems
 sources: []
-verified: b487fd1
+verified: 0104cd5
 ---
 
 # Systems
 
-One page per subsystem. Each explains the subsystem's job, the problem it solves, its internal design, and how it behaves at runtime. Each links across to its matching [API](../api/index.md) page for exact class and method signatures.
+One page for each part of the engine: what it is for, how it works, and what it doesn't do yet. Start with the [Architecture Overview](../architecture/overview.md) to see how they fit together. For exact names and signatures, see the [C++ API](../api/index.md).
 
-## Engine core
-- [Engine](engine.md) — the single entry point; owns module lifecycle and contexts.
-- [Control](control.md) — the engine thread, agent pools, metronome, and job queues.
+## The engine
 
-## Engine-wide services
-- [Network](network.md) — resource fetching and the on-disk cache; one per engine, opened per container as a `CACHE`.
-- [Storage](storage.md) — persistent JSON document storage; one per engine, opened per container as a `SILO`.
-- [Console](console.md) — the developer console; one per engine, opened per container as a `STREAM`.
+- [Engine](engine.md) -- the object a host creates; owns everything else.
+- [Control](control.md) -- the threads, and how work reaches them.
 
-## Per-context subsystems
-- [Context](context.md) — a single browsing session (a tab); owns its scene, viewport, and containers, and reaches the engine-wide services above through per-container handles.
-- [Container](container.md) — the runtime identity and sandbox of one signed content source.
-- [Scene](scene.md) — the scene object model: fabrics, nodes, and map objects.
-- [Viewport](viewport.md) — rendering surface, camera, and the framebuffer handoff.
+## A session
 
-## Dependency-backed subsystems
-- [MSF](msf.md) — signed spatial-fabric files: parsing, signing, and trust verification.
-- [WASM](wasm.md) — the sandboxed execution runtime for content code.
-- [SPIR-V](spirv.md) — GPU shader validation.
-- [Compute](compute.md) — GPU compute dispatch with CPU fallback.
-- [XR](xr.md) — VR/AR device access.
-- [UI](ui.md) — the HTML/CSS UI toolkit.
-- [Persona](persona.md) — the local identity proxy.
+- [Context](context.md) -- one browsing session, like a tab.
+- [Container](container.md) -- one source of content: its identity, sandbox, and data.
+- [Scene](scene.md) -- the world, as fabrics and nodes.
+- [Viewport](viewport.md) -- the camera, input, and drawing.
+
+## Content
+
+- [Resources](resources.md) -- models and textures, shared and loaded in the background.
+- [Map Services](map-services.md) -- nodes that come from a server.
+- [MSF](msf.md) -- reading, checking, and signing fabric files.
+- [WASM](wasm.md) -- the sandbox that runs modules.
+- [UI](ui.md) -- panels.
+
+## Shared services
+
+- [Network](network.md) -- downloads, the cache, and sockets.
+- [Storage](storage.md) -- what fabrics save.
+- [Console](console.md) -- what fabrics log.
+- [Persona](persona.md) -- who is using the browser.
+
+## Devices and the GPU
+
+- [XR](xr.md) -- headsets.
+- [SPIR-V](spirv.md) -- checking shader code.
+- [Compute](compute.md) -- calculations on the GPU. Not used yet.
 
 ---
 

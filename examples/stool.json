@@ -1,0 +1,18 @@
+{
+   "Container": "example-stool",
+   "Services": {},
+   "Modules":
+   [
+      { "sUrl": "wasm/map.wasm" }
+   ],
+   "Data":
+   {
+      "Scene":
+      {
+         "sType": "physical",
+         "wsName": "Stool",
+         "Resource": { "sReference": "assets/Stool.glb" },
+         "dd3Bound": [0.3, 0.32, 0.43]
+      }
+   }
+}

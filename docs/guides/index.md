@@ -2,14 +2,16 @@
 title: Guides
 tier: Guides
 sources: []
-verified: 92fdc1c
+verified: 0104cd5
 ---
 
-## Embedding, building, and contributing
+# Guides
 
-- [Embedding Sneeze](embedding-sneeze.md) -- write a minimal host: implement the host interfaces, create the engine, open a context, drive a frame, present pixels.
-- [Building Sneeze](building.md) -- the two-tree build model, in brief, with pointers to the full build guide.
-- [Contributing](contributing.md) -- repository layout, adding a subsystem, and the documentation-maintenance workflow.
+How to put Sneeze in an application, build it, and change it.
+
+- [Embedding Sneeze](embedding-sneeze.md) -- the code a host needs, step by step.
+- [Building Sneeze](building.md) -- how the build is arranged, and the commands you will use most.
+- [Contributing](contributing.md) -- where things are, adding a part to the engine, and keeping this documentation true.
 
 ---
 
