@@ -40,7 +40,7 @@ are placed, and the two kinds of light.
          "sType": "physical",
          "wsName": "Stool",
          "Resource": { "sReference": "assets/Stool.glb" },
-         "dd3Bound": [0.3, 0.32, 0.43],
+         "dd3Bound": [0.3, 0.32, 0.64],
          "aChild":
          [
             {
